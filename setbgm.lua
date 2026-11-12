@@ -414,6 +414,16 @@ local function set_fishing_to_zone_theme()
     print(('[setbgm] both fishing themes will use %s'):format(song_name(song)))
 end
 
+local function restore_fishing_music()
+    cfg.replacements[FISHING_THEME_ID] = nil
+    cfg.replacements[tostring(FISHING_THEME_ID)] = nil
+    cfg.replacements[FISHING_MONSTER_THEME_ID] = nil
+    cfg.replacements[tostring(FISHING_MONSTER_THEME_ID)] = nil
+    pending[7], pending_song[7] = nil, nil
+    settings.save()
+    print('[setbgm] original fish/item and monster fishing music restored')
+end
+
 local function reset()
     local ok, shown = false, nil
     local zone = current_zone()
@@ -844,6 +854,10 @@ ashita.events.register('d3d_present', 'setbgm_present', function()
         if imgui.Button('Set Fishing Music to Current Zone Theme') then set_fishing_to_zone_theme() end
         if imgui.IsItemHovered() then
             imgui.SetTooltip('Sets both fish/item and monster fishing tracks to the current zone theme.')
+        end
+        if imgui.Button('Restore Original Fishing Music') then restore_fishing_music() end
+        if imgui.IsItemHovered() then
+            imgui.SetTooltip('Clears both fishing replacements so fish/items and monsters use their original tracks.')
         end
 
         imgui.SameLine()
